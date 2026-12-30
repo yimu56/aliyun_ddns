@@ -1,0 +1,36 @@
+services:
+  ddns:
+    build: .
+    image: aliyun-ddns:latest
+    container_name: aliyun-ddns
+    restart: unless-stopped
+    # 与宿主机挂载目录属主保持一致，避免 uid 不匹配导致日志无法写入
+    user: "1000:1000"
+    environment:
+      TZ: Asia/Shanghai
+      DDNS_INTERVAL: "300"
+      DDNS_LOG: /logs/ddns.log
+      DDNS_STATE: /data/last_ip
+      # 阿里云授权
+      ALIYUN_AK_ID: ${ALIYUN_AK_ID}
+      ALIYUN_AK_SECRET: ${ALIYUN_AK_SECRET}
+      # 域名
+      DDNS_DOMAIN: ${DDNS_DOMAIN}
+      DDNS_RR: ${DDNS_RR:-@}
+      DDNS_TTL: ${DDNS_TTL:-600}
+      # 云湖通知
+      DDNS_NOTIFY_ENABLED: ${DDNS_NOTIFY_ENABLED:-false}
+      DDNS_WEBHOOK: ${DDNS_WEBHOOK:-}
+      DDNS_RECV_ID: ${DDNS_RECV_ID:-}
+      DDNS_RECV_TYPE: ${DDNS_RECV_TYPE:-user}
+    volumes:
+      - ./logs:/logs
+      - ./data:/data
+    # 轻量进程，限制资源避免影响宿主机
+    mem_limit: 128m
+    cpus: "0.5"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
